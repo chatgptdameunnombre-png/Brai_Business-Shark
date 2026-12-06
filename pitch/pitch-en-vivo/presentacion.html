@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brai, pitch en vivo</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+@font-face { font-family: Fraunces; src: url(../reunion-jose-luis/fuentes/fraunces-latin-opsz-normal.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: Schibsted; src: url(../reunion-jose-luis/fuentes/schibsted-grotesk-latin-wght-normal.woff2) format('woff2'); font-weight: 400 900; font-display: block; }
+@font-face { font-family: Plex; src: url(../reunion-jose-luis/fuentes/ibm-plex-mono-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: block; }
+@property --barrido { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+:root { --terracota: #C06E52; --btn: #A2563D; --tinta: #2B2622; --dorado: #C9A24B; --oro: #F3EBD8; --lienzo: #F6F1EA; --verde: #5E6C52; --linea: #E5DDCF; --arena: #E9E1D4; --e: cubic-bezier(.22, 1, .36, 1); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #171412; overflow: hidden; }
+body { font-family: Schibsted, system-ui, sans-serif; color: var(--tinta); -webkit-font-smoothing: antialiased; cursor: default; user-select: none; -webkit-user-select: none; }
+.escenario { position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--k, 1)); }
+.lam { position: absolute; inset: 0; overflow: hidden; padding: 100px 130px; background: var(--lienzo); opacity: 0; visibility: hidden; transition: opacity .7s var(--e), visibility 0s .7s; display: flex; flex-direction: column; }
+.lam.activa { opacity: 1; visibility: visible; transition: opacity .7s var(--e); z-index: 2; }
+.lam.oscura { background: var(--tinta); color: var(--lienzo); }
+.lam.arena { background: var(--arena); }
+.lam.barro { background: var(--btn); color: var(--lienzo); }
+.centro { align-items: center; justify-content: center; text-align: center; }
+.medio { justify-content: center; }
+
+.luz { position: absolute; inset: 0; pointer-events: none; }
+.luz i { position: absolute; border-radius: 50%; }
+.luz .l1 { width: 1300px; height: 1300px; left: -420px; top: -520px; background: radial-gradient(closest-side, rgba(192,110,82,.36), rgba(192,110,82,0)); animation: deriva 20s ease-in-out infinite alternate; }
+.luz .l2 { width: 1150px; height: 1150px; right: -360px; top: -160px; background: radial-gradient(closest-side, rgba(201,162,75,.32), rgba(201,162,75,0)); animation: deriva 26s ease-in-out infinite alternate-reverse; }
+.luz .l3 { width: 1000px; height: 1000px; left: 30%; bottom: -620px; background: radial-gradient(closest-side, rgba(94,108,82,.22), rgba(94,108,82,0)); animation: deriva 30s ease-in-out infinite alternate; }
+.oscura .luz { opacity: .55; }
+.barro .luz .l1 { background: radial-gradient(closest-side, rgba(246,241,234,.2), rgba(246,241,234,0)); }
+.barro .luz .l2 { background: radial-gradient(closest-side, rgba(43,38,34,.4), rgba(43,38,34,0)); }
+@keyframes deriva { to { transform: translate3d(140px, 90px, 0) scale(1.14); } }
+.lam::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: multiply; z-index: 1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.lam > * { position: relative; z-index: 2; }
+.lam > .luz { position: absolute; z-index: 0; }
+
+.rot { font-family: Plex, monospace; font-size: 26px; letter-spacing: .2em; text-transform: uppercase; color: var(--verde); display: flex; align-items: center; gap: 22px; }
+.oscura .rot, .barro .rot { color: rgba(246,241,234,.72); }
+.t0 { font-family: Fraunces, serif; font-weight: 560; font-size: 230px; line-height: .9; letter-spacing: -.04em; }
+.t1 { font-family: Fraunces, serif; font-weight: 560; font-size: 160px; line-height: .96; letter-spacing: -.035em; }
+.t2 { font-family: Fraunces, serif; font-weight: 560; font-size: 110px; line-height: 1; letter-spacing: -.03em; }
+.t3 { font-family: Fraunces, serif; font-weight: 560; font-size: 68px; line-height: 1.05; letter-spacing: -.02em; }
+.tx { font-size: 42px; line-height: 1.3; }
+.mono { font-family: Plex, monospace; font-size: 28px; letter-spacing: .08em; }
+.tc { color: var(--btn); }
+.oscura .tc { color: var(--terracota); }
+.pil { font-family: Plex, monospace; font-size: 21px; letter-spacing: .14em; padding: 8px 20px; border-radius: 99px; background: var(--dorado); color: var(--tinta); text-transform: uppercase; }
+.vid { background: linear-gradient(140deg, rgba(255,255,255,.82), rgba(255,255,255,.48)); border: 1.5px solid rgba(255,255,255,.9); border-radius: 44px; box-shadow: inset 0 1px 0 #fff, 0 50px 90px -50px rgba(43,38,34,.5); }
+.oscura .vid { background: linear-gradient(140deg, rgba(246,241,234,.13), rgba(246,241,234,.04)); border-color: rgba(246,241,234,.18); box-shadow: inset 0 1px 0 rgba(246,241,234,.16); }
+.fila { display: flex; gap: 40px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; }
+.mt1 { margin-top: 26px; } .mt2 { margin-top: 48px; } .mt3 { margin-top: 76px; }
+
+/* Entradas automaticas de la lamina activa */
+.a { opacity: 0; }
+.activa .a { animation: sube 1s var(--e) both; animation-delay: calc(var(--i, 0) * 130ms + 200ms); }
+.activa .a.z { animation-name: zoom; }
+.activa .a.izq { animation-name: izq; }
+.activa .a.gira { animation-name: gira-entra; }
+@keyframes sube { from { opacity: 0; transform: translateY(70px); } to { opacity: 1; transform: none; } }
+@keyframes zoom { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes izq { from { opacity: 0; transform: translateX(-110px); } to { opacity: 1; transform: none; } }
+@keyframes gira-entra { from { opacity: 0; transform: translateY(80px) rotate(-8deg); } to { opacity: 1; transform: none; } }
+.pal { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .14em; margin-bottom: -.14em; }
+.pal > b { display: inline-block; font-weight: inherit; transform: translateY(115%) rotate(5deg); }
+.activa .pal > b { animation: palabra 1.15s var(--e) both; animation-delay: calc(var(--i, 0) * 110ms + 150ms); }
+@keyframes palabra { from { transform: translateY(115%) rotate(5deg); } to { transform: none; } }
+
+/* Pasos: aparecen con cada clic */
+[data-paso] { opacity: 0; transform: translateY(54px); transition: opacity .9s var(--e), transform .9s var(--e); }
+[data-paso].zm { transform: scale(.6); }
+[data-paso].sl { transform: scale(2.1) rotate(-13deg); transition-duration: .7s; }
+[data-paso].visto { opacity: 1; transform: rotate(var(--r, 0deg)); }
+
+.enso { -webkit-mask-image: conic-gradient(from 60deg, #000 var(--barrido), transparent 0); mask-image: conic-gradient(from 60deg, #000 var(--barrido), transparent 0); }
+.activa .enso { animation: barrido 2s var(--e) .3s both; }
+@keyframes barrido { from { --barrido: 0deg; } to { --barrido: 360deg; } }
+.orbita { position: absolute; inset: -22%; border-radius: 50%; border: 2px dashed rgba(192,110,82,.45); animation: vuelta 50s linear infinite; }
+.barro .orbita { border-color: rgba(246,241,234,.4); }
+@keyframes vuelta { to { transform: rotate(360deg); } }
+
+/* Obras, marcos y aparatos */
+.lado { position: absolute !important; top: 0; bottom: 0; width: 290px; overflow: hidden; z-index: 1 !important; -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); }
+.lado.izq { left: 70px; } .lado.der { right: 70px; }
+.carril { animation: carril 40s linear infinite; }
+.baja .carril { animation-direction: reverse; animation-duration: 48s; }
+@keyframes carril { to { transform: translateY(-50%); } }
+.pieza { width: 78%; margin: 0 0 48px 4%; padding: 11px; background: var(--tinta); box-shadow: 0 40px 60px -36px rgba(43,38,34,.8); transform: rotate(-4deg); }
+.oscura .pieza { background: #171412; box-shadow: 0 0 0 1px rgba(246,241,234,.14); }
+.pieza:nth-child(even) { margin-left: 18%; transform: rotate(3.5deg); }
+.pieza img, .marco img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.marco { position: relative; padding: 14px; background: #171412; box-shadow: 0 0 0 1px rgba(246,241,234,.16), 0 50px 70px -40px rgba(0,0,0,.9); }
+.lam:not(.oscura):not(.barro) .marco { background: var(--tinta); box-shadow: 0 30px 50px -30px rgba(43,38,34,.8); }
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 99px; background: var(--oro); color: var(--tinta); font-weight: 600; font-size: 17px; box-shadow: 0 0 0 2px var(--dorado); white-space: nowrap; }
+.chip i { width: 11px; height: 11px; border-radius: 50%; background: var(--dorado); flex: none; }
+.chip.xl { font-size: 58px; padding: 26px 50px; gap: 24px; box-shadow: 0 0 0 3px var(--dorado), 0 40px 60px -30px rgba(201,162,75,.7); }
+.chip.xl i { width: 30px; height: 30px; }
+.sello { position: relative; width: 180px; height: 180px; border-radius: 50%; background: var(--lienzo); display: grid; place-items: center; box-shadow: inset 0 0 0 2px #d8cdbb, 0 14px 26px -12px rgba(43,38,34,.55); }
+.sello img { width: 53%; }
+.onda { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--terracota); opacity: 0; }
+.activa .onda { animation: onda 2.2s var(--e) 1.2s infinite; }
+.activa .onda + .onda { animation-delay: 1.9s; }
+@keyframes onda { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+.tel { flex: none; width: 388px; padding: 10px; border-radius: 54px; background: linear-gradient(145deg, #5b5650, #1f1c19 38%, #3a3632 70%, #14110f); box-shadow: 0 0 0 2px #0e0c0b, inset 0 0 0 2px rgba(255,255,255,.14), 0 60px 80px -40px rgba(0,0,0,.85); }
+.tel img { display: block; width: 100%; border-radius: 45px; }
+.tarjeta { position: relative; width: 300px; aspect-ratio: 85 / 55; padding: 20px 22px; border-radius: 12px; background: var(--lienzo); color: var(--tinta); box-shadow: inset 0 0 0 1px #d8cdbb, 0 26px 40px -26px rgba(43,38,34,.7); text-align: left; }
+.tarjeta p { font-family: Fraunces, serif; font-weight: 560; font-size: 24px; }
+.tarjeta span { font-family: Plex, monospace; font-size: 14px; color: var(--verde); }
+.tarjeta i { position: absolute; left: 22px; bottom: 18px; width: 150px; padding-top: 4px; border-top: 1.5px solid var(--tinta); font-family: Fraunces, serif; font-size: 22px; }
+.tarjeta img { position: absolute; right: 18px; top: 16px; width: 40px; }
+
+/* 2. El gancho */
+.foco { position: absolute !important; left: 50%; top: 50%; width: 1300px; height: 1300px; margin: -650px 0 0 -650px; border-radius: 50%; background: radial-gradient(closest-side, rgba(246,222,190,.3), rgba(246,222,190,0)); transition: opacity 2.4s var(--e); z-index: 1 !important; }
+.viaje { position: absolute !important; left: 50%; top: 50%; width: 470px; margin: -316px 0 0 -235px; transition: transform 2.8s var(--e), filter 2.8s var(--e); }
+.vendida { position: absolute; right: -78px; bottom: 46px; display: inline-flex; align-items: center; gap: 16px; padding: 14px 30px 14px 22px; border-radius: 99px; background: var(--lienzo); color: var(--tinta); font-size: 38px; font-weight: 600; box-shadow: 0 24px 40px -18px rgba(0,0,0,.8); }
+.vendida::before { content: ''; width: 30px; height: 30px; border-radius: 50%; background: var(--terracota); }
+.pregunta { position: absolute !important; inset: 0; display: grid; place-items: center; transition-delay: .7s; }
+.gancho[data-en="2"] .viaje { transform: translate(600px, -270px) scale(.28) rotate(11deg); filter: brightness(.38) saturate(.45); }
+.gancho[data-en="2"] .foco { opacity: 0; }
+
+/* 3. Tres dudas */
+.duda { text-align: center; }
+.duda .marco { width: 410px; margin: 0 auto 44px; }
+.duda:nth-child(1) .marco { transform: rotate(-3deg); } .duda:nth-child(3) .marco { transform: rotate(3deg); }
+.duda .marco img { transition: filter 1.2s var(--e); }
+.duda.tocada .marco img { filter: saturate(.5) brightness(.5); }
+.sello-duda { position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; display: grid; place-items: center; background: rgba(246,241,234,.95); box-shadow: 0 0 0 3px var(--terracota), 0 20px 40px -14px rgba(0,0,0,.7); }
+.sello-duda svg { width: 108px; height: 108px; fill: none; stroke: var(--btn); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 4. El toque */
+.reverso { position: relative; width: 600px; height: 750px; border-radius: 8px; background: #E8DCC8; box-shadow: inset 0 0 0 22px #C9AE8A, inset 0 0 0 24px #B39570, 0 70px 100px -60px rgba(43,38,34,.7); }
+.reverso::before { content: ''; position: absolute; left: 22px; right: 22px; top: 50%; height: 30px; margin-top: -15px; background: #C9AE8A; }
+.reverso::after { content: ''; position: absolute; top: 22px; bottom: 22px; left: 50%; width: 30px; margin-left: -15px; background: #C9AE8A; }
+.reverso .sello { position: absolute; left: 86px; top: 96px; z-index: 2; }
+.cel { position: absolute; left: 230px; top: 110px; width: 330px; padding: 11px; border-radius: 46px; background: var(--tinta); box-shadow: 0 70px 90px -40px rgba(43,38,34,.85); z-index: 3; }
+.activa .cel { animation: acerca 1.6s var(--e) .5s both; }
+@keyframes acerca { from { opacity: 0; transform: translate(260px, 380px) rotate(20deg); } to { opacity: 1; transform: none; } }
+.pantalla { border-radius: 36px; overflow: hidden; background: var(--lienzo); }
+.pantalla .arte { background: #2F5D62; padding: 12px; }
+.pantalla .arte img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.pantalla .dat { padding: 16px 18px 22px; }
+.activa .chip.sella { animation: sella .8s var(--e) 2.2s both; }
+@keyframes sella { from { opacity: 0; transform: scale(2.2) rotate(-14deg); } 60% { opacity: 1; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+/* 5. En vivo */
+.sello.gigante { width: 400px; height: 400px; box-shadow: inset 0 0 0 3px #d8cdbb, 0 60px 90px -40px rgba(0,0,0,.9); }
+.qr { padding: 30px; border-radius: 36px; background: var(--lienzo); box-shadow: 0 50px 80px -40px rgba(0,0,0,.9); }
+.qr img { display: block; width: 300px; height: 300px; }
+.vivo { display: inline-flex; align-items: center; gap: 18px; }
+.vivo::before { content: ''; width: 26px; height: 26px; border-radius: 50%; background: var(--terracota); animation: late 1.4s ease-in-out infinite; }
+@keyframes late { 50% { opacity: .25; transform: scale(.7); } }
+
+/* 7. Pasos */
+.paso { padding: 50px 36px 60px; text-align: center; }
+.paso .t3 { font-size: 76px; }
+.dibujo { height: 340px; display: grid; place-items: center; position: relative; margin-bottom: 26px; }
+.mini-icono { position: absolute; right: 16%; bottom: 6%; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); box-shadow: 0 14px 26px -12px rgba(43,38,34,.7); }
+.mini-icono svg { width: 44px; height: 44px; fill: none; stroke: var(--lienzo); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.num { font-family: Plex, monospace; font-size: 34px; color: var(--btn); margin-bottom: 6px; }
+.linea-pasos { height: 4px; border-radius: 4px; background: var(--terracota); transform: scaleX(0); transform-origin: left; }
+.activa .linea-pasos { animation: tira 1.8s var(--e) .4s both; }
+@keyframes tira { to { transform: scaleX(1); } }
+
+/* 8. Tres puertas */
+.puerta { text-align: center; }
+.puerta .aro { width: 400px; height: 400px; margin: 0 auto 44px; border-radius: 50%; display: grid; place-items: center; position: relative; background: #fff; box-shadow: inset 0 0 0 2px var(--linea), 0 50px 70px -44px rgba(43,38,34,.6); }
+.puerta .aro svg { width: 180px; height: 180px; fill: none; stroke: var(--btn); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.puerta .aro img { width: 200px; height: 200px; }
+.puerta .t3 { font-size: 84px; }
+.puerta .clave { font-family: Plex, monospace; font-size: 58px; letter-spacing: .12em; color: var(--tinta); padding: 10px 22px; border-radius: 16px; box-shadow: inset 0 0 0 3px var(--btn); }
+.puerta .clave::after { content: ''; display: inline-block; width: 5px; height: 56px; margin-left: 8px; vertical-align: -8px; background: var(--btn); animation: late 1s steps(2) infinite; }
+
+/* Enlaces a la web, formas de pago y capturas */
+.enlace { display: inline-flex; align-items: center; gap: 16px; font-family: Plex, monospace; font-size: 36px; letter-spacing: .06em; color: inherit; text-decoration: none; padding: 14px 30px; border-radius: 99px; box-shadow: inset 0 0 0 2px currentColor; cursor: pointer; }
+.enlace::after { content: ''; width: 14px; height: 14px; border-top: 3px solid var(--terracota); border-right: 3px solid var(--terracota); }
+.enlace:hover, .enlace:focus-visible { background: rgba(192,110,82,.22); outline: none; }
+.forma { flex: 0 0 520px; padding: 54px 40px 60px; text-align: center; }
+.forma svg { width: 130px; height: 130px; fill: none; stroke: var(--btn); stroke-width: 1.300; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 0 auto 26px; }
+.navegador { flex: none; padding-top: 34px; border-radius: 20px; overflow: hidden; background: #171412 radial-gradient(circle at 24px 17px, #C06E52 6px, transparent 7px); box-shadow: 0 0 0 1px rgba(246,241,234,.16), 0 60px 90px -50px rgba(0,0,0,.9); }
+.navegador img { display: block; width: 100%; }
+
+/* 11. Competencia */
+.otros { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+.otros span { font-family: Plex, monospace; font-size: 50px; padding: 20px 42px; border-radius: 99px; box-shadow: inset 0 0 0 2px rgba(43,38,34,.28); color: rgba(43,38,34,.55); }
+.mano { position: relative; width: 380px; height: 380px; margin: 0 auto; }
+.mano .sello { width: 100%; height: 100%; }
+
+/* 13. La peticion */
+.tres { display: flex; justify-content: center; gap: 60px; }
+.tres .marco { width: 210px; background: var(--tinta); box-shadow: 0 40px 60px -30px rgba(43,38,34,.9); }
+.tres .hueco { aspect-ratio: 3 / 4; display: grid; place-items: center; background: var(--lienzo); }
+.tres .hueco img { width: 54%; aspect-ratio: 1; }
+
+/* Interfaz */
+.ui { position: fixed; z-index: 10; }
+.avance { left: 0; right: 0; top: 0; height: 5px; background: rgba(246,241,234,.12); }
+.avance i { display: block; height: 100%; background: linear-gradient(90deg, var(--terracota), var(--dorado)); transform-origin: left; transform: scaleX(0); transition: transform .6s var(--e); }
+.ayuda { transition: opacity .6s; right: 18px; bottom: 12px; font-family: Plex, monospace; font-size: 12px; color: rgba(246,241,234,.45); }
+.marcas { left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 9px; }
+.marcas i { width: 9px; height: 9px; border-radius: 50%; background: rgba(150,140,130,.35); transition: background .4s; }
+.marcas i.ya { background: var(--terracota); }
+
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: none; }
+  .escenario { position: static; transform: none; height: auto; }
+  .lam { position: relative; height: 1080px; opacity: 1; visibility: visible; break-after: page; }
+  .ui, .lam::before { display: none; }
+  .lado .pieza:nth-child(n+5) { display: none; }
+  .lado { -webkit-mask-image: none; mask-image: none; }
+  .a, [data-paso], .pal > b, .enso, .cel, .chip.sella, .linea-pasos { opacity: 1 !important; transform: none !important; animation: none !important; -webkit-mask-image: none; mask-image: none; }
+  .luz i, .orbita, .onda, .carril { animation: none !important; }
+  .onda { display: none; }
+  .gancho .viaje { transform: translate(600px, -270px) scale(.28) rotate(11deg) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .a, .pal > b, .enso, .cel, .chip.sella, .linea-pasos { opacity: 1 !important; transform: none !important; animation: none !important; -webkit-mask-image: none; mask-image: none; }
+  [data-paso], .viaje { transition: none !important; }
+  .luz i, .orbita, .onda { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="ui avance"><i id="avance"></i></div>
+<div class="ui marcas" id="marcas"></div>
+<div class="ui ayuda">Flecha o clic para avanzar. F: pantalla completa</div>
+
+<main class="escenario" id="escenario">
+
+  <!-- 1. Portada -->
+  <section class="lam centro">
+    <div class="luz"><i class="l1"></i><i class="l2"></i><i class="l3"></i></div>
+    <div class="lado izq"><div class="carril"><div class="pieza"><img src="../../app/public/obras/sin-titulo-1.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-2.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-3.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/los-olvidados.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-1.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-2.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-3.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/los-olvidados.svg" alt=""></div></div></div>
+    <div class="lado der baja"><div class="carril"><div class="pieza"><img src="../../app/public/obras/sin-titulo-3.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/los-olvidados.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-2.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-1.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-3.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/los-olvidados.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-2.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-1.svg" alt=""></div></div></div>
+    <div style="display:flex;align-items:center;gap:46px">
+      <div style="position:relative;width:260px;height:260px" class="a z">
+        <span class="orbita"></span>
+        <img class="enso" src="../../brand/isotipo.svg" alt="" width="260" height="260">
+      </div>
+      <h1 class="t0 tc" style="font-size:340px"><span class="pal" style="--i:3"><b>Brai</b></span></h1>
+    </div>
+    <p class="t2 mt1 a" style="--i:6;font-size:78px">Cada obra sabe de dónde viene.</p>
+  </section>
+
+  <!-- 2. El gancho -->
+  <section class="lam oscura gancho">
+    <div class="foco"></div>
+    <div class="viaje">
+      <div class="marco a z"><img src="../../app/public/obras/los-olvidados.svg" alt=""></div>
+      <span class="vendida sl" data-paso="1" style="--r:-4deg">Vendida</span>
+    </div>
+    <h2 class="t1 pregunta" data-paso="2"><span>¿Dónde está <span class="tc">hoy?</span></span></h2>
+  </section>
+
+  <!-- 3. Tres dudas -->
+  <section class="lam oscura medio">
+    <div class="luz"><i class="l1"></i><i class="l2"></i></div>
+    <div class="g3" style="gap:70px">
+      <figure class="duda a gira" style="--i:1">
+        <div class="marco"><img src="../../app/public/obras/sin-titulo-2.svg" alt=""><span class="sello-duda sl" data-paso="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span></div>
+        <figcaption class="t3" style="font-size:84px" data-paso="1">¿Original?</figcaption>
+      </figure>
+      <figure class="duda a gira" style="--i:2">
+        <div class="marco"><img src="../../app/public/obras/los-olvidados.svg" alt=""><span class="sello-duda sl" data-paso="2"><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/><path d="M3 2l18 20"/></svg></span></div>
+        <figcaption class="t3" style="font-size:84px" data-paso="2">¿Dónde?</figcaption>
+      </figure>
+      <figure class="duda a gira" style="--i:3">
+        <div class="marco"><img src="../../app/public/obras/sin-titulo-3.svg" alt=""><span class="sello-duda sl" data-paso="3"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/><path d="M3 2l18 20"/></svg></span></div>
+        <figcaption class="t3" style="font-size:84px" data-paso="3">¿Historia?</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4. La solución -->
+  <section class="lam medio">
+    <div class="luz"><i class="l1"></i><i class="l2"></i></div>
+    <div class="g2" style="align-items:center">
+      <h2 class="t1" style="font-size:180px">
+        <span class="pal" style="--i:1"><b>Un</b></span> <span class="pal" style="--i:2"><b>toque.</b></span><br>
+        <span class="tc" style="font-size:120px"><span class="pal" style="--i:14"><b>Toda</b></span> <span class="pal" style="--i:15"><b>su</b></span> <span class="pal" style="--i:16"><b>historia.</b></span></span>
+      </h2>
+      <div style="display:grid;place-items:center">
+        <div class="reverso a z" style="--i:2">
+          <div class="sello"><span class="onda"></span><span class="onda"></span><img src="../../brand/isotipo.svg" alt=""></div>
+          <div class="cel">
+            <div class="pantalla">
+              <div class="arte"><img src="../../app/public/obras/los-olvidados.svg" alt=""></div>
+              <div class="dat">
+                <p style="font-family:Plex,monospace;font-size:13px;letter-spacing:.12em;color:rgba(43,38,34,.66)">LUCÍA ARCE · EJEMPLO</p>
+                <p class="t3" style="font-size:30px;margin:4px 0 12px">Figuras del barrio</p>
+                <span class="chip sella" style="font-size:14px;padding:6px 13px"><i></i> Registrada por el artista</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. La web en vivo -->
+  <section class="lam oscura medio">
+    <div class="luz"><i class="l1"></i><i class="l2"></i></div>
+    <div class="g2" style="align-items:center">
+      <div>
+        <h2 class="t0 a" style="--i:1;font-size:250px"><span class="vivo">En vivo.</span></h2>
+        <p class="mt3 a" style="--i:4;display:flex;flex-direction:column;align-items:flex-start;gap:20px"><a class="enlace" href="https://braiart.vercel.app/" target="_blank" rel="noopener">braiart.vercel.app</a><a class="enlace" href="https://braiart.vercel.app/o/7KQ2X" target="_blank" rel="noopener">Código 7KQ2X</a></p>
+      </div>
+      <div style="position:relative;height:640px">
+        <div class="a z" style="--i:2;position:absolute;left:40px;top:0"><div class="sello gigante"><span class="onda"></span><span class="onda"></span><img src="../../brand/isotipo.svg" alt=""></div></div>
+        <div class="qr a gira" style="--i:5;position:absolute;right:0;bottom:0"><img src="qr-obra.svg" alt="Código QR de la obra de ejemplo"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Registrada por el artista -->
+  <section class="lam medio">
+    <div class="luz"><i class="l2"></i><i class="l3"></i></div>
+    <div style="display:grid;grid-template-columns:auto 1fr;align-items:center;gap:120px;padding-left:110px">
+      <div class="tel a gira" style="--i:1"><img src="../jurado-26nov/img/cel-obra.jpg" alt=""></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:58px">
+        <span class="chip xl sl" data-paso="1" style="--r:-3deg"><i></i> Registrada por el artista</span>
+        <div data-paso="2" style="--r:2deg;margin-left:150px"><div class="tarjeta" style="width:500px;padding:34px 36px"><p style="font-size:42px">Figuras del barrio</p><span style="font-size:23px">BRAI-0001</span><i style="width:250px;font-size:36px;left:36px;bottom:28px">Lucía Arce</i><img src="../../brand/isotipo.svg" alt="" style="width:70px;right:28px;top:26px"></div></div>
+        <span class="chip xl sl" data-paso="3" style="--r:-2deg;margin-left:40px"><i></i> Dueño: A. L.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Cuatro pasos -->
+  <section class="lam arena medio">
+    <div class="linea-pasos"></div>
+    <div class="g4 mt2">
+      <div class="vid paso a z" style="--i:3"><div class="dibujo"><div class="marco" style="width:190px;padding:10px;transform:rotate(-4deg)"><img src="../../app/public/obras/sin-titulo-1.svg" alt=""></div><span class="mini-icono"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></span></div><p class="num">1</p><p class="t3">Registra</p></div>
+      <div class="vid paso zm" data-paso="1"><div class="dibujo"><div class="sello" style="width:210px;height:210px"><span class="onda"></span><span class="onda"></span><img src="../../brand/isotipo.svg" alt=""></div></div><p class="num">2</p><p class="t3">Sella</p></div>
+      <div class="vid paso zm" data-paso="2"><div class="dibujo"><div class="tarjeta" style="transform:rotate(-3deg)"><p>Figuras del barrio</p><span>BRAI-0001</span><i>Lucía Arce</i><img src="../../brand/isotipo.svg" alt=""></div></div><p class="num">3</p><p class="t3">Entrega</p></div>
+      <div class="vid paso zm" data-paso="3"><div class="dibujo"><span class="chip" style="font-size:30px;padding:18px 30px"><i style="width:18px;height:18px"></i> Dueño: A. L.</span></div><p class="num">4</p><p class="t3">Reclama</p></div>
+    </div>
+  </section>
+
+  <!-- 8. Cualquier celular -->
+  <section class="lam medio">
+    <div class="luz"><i class="l1"></i><i class="l3"></i></div>
+    <h2 class="t2 a" style="text-align:center;font-size:130px">Cualquier <span class="tc">celular.</span></h2>
+    <div class="g3 mt2">
+      <div class="puerta a z" style="--i:3"><div class="aro"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4.200 4.200a11 11 0 0 0 0 15.600M19.800 4.200a11 11 0 0 1 0 15.600"/></svg></div><p class="t3">Toca</p></div>
+      <div class="puerta a z" style="--i:5"><div class="aro"><img src="qr-obra.svg" alt=""></div><p class="t3">Escanea</p></div>
+      <div class="puerta a z" style="--i:7"><div class="aro"><span class="clave">7KQ2X</span></div><p class="t3">Escribe</p></div>
+    </div>
+  </section>
+
+  <!-- 9. El sello: el único número -->
+  <section class="lam oscura medio">
+    <div class="luz"><i class="l1"></i><i class="l2"></i></div>
+    <div class="g2" style="align-items:center;grid-template-columns:.85fr 1.15fr">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:70px">
+        <div class="a z" style="--i:1"><div class="sello gigante"><span class="onda"></span><span class="onda"></span><img src="../../brand/isotipo.svg" alt=""></div></div>
+        <p class="rot a" style="--i:3;font-size:34px">Sello NFC</p>
+      </div>
+      <div>
+        <div data-paso="1">
+          <p class="tx" style="opacity:.75;display:flex;align-items:center;gap:24px">100 sellos <span class="pil">Ya comprados</span></p>
+          <p class="t1" style="font-size:190px"><span data-n="252.97" data-d="2" data-p="$">$252.97</span></p>
+        </div>
+        <div data-paso="2" class="mt2">
+          <p class="tx" style="opacity:.75">Cada uno</p>
+          <p class="t0 tc" style="font-size:330px"><span data-n="2.53" data-d="2" data-p="$">$2.53</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Quién paga -->
+  <section class="lam arena medio">
+    <h2 class="t1 a" style="text-align:center;font-size:190px">Paga <span class="tc">el artista.</span></h2>
+    <div class="fila mt3" data-paso="1" style="justify-content:center;align-items:stretch;gap:44px">
+      <div class="vid forma"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.500"/><path d="M3 10h18M8 3v4M16 3v4M8 14.500h.01M12 14.500h.01M16 14.500h.01M8 17.500h.01M12 17.500h.01"/></svg><p class="t2">Por mes</p></div>
+      <p class="t3" style="align-self:center;opacity:.55">o</p>
+      <div class="vid forma"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.500"/><rect x="7.500" y="6.500" width="9" height="11" rx=".500"/></svg><p class="t2">Por obra</p></div>
+    </div>
+    <p class="mt2" data-paso="1" style="text-align:center"><span class="pil" style="font-size:26px;padding:10px 26px">En prueba</span></p>
+  </section>
+
+  <!-- 11. Competencia -->
+  <section class="lam medio">
+    <div class="luz"><i class="l1"></i><i class="l2"></i></div>
+    <div class="g2" style="align-items:center;grid-template-columns:.8fr 1.2fr">
+      <div class="a izq" style="--i:1">
+        <p class="rot" style="font-size:34px">Ya existen</p>
+        <div class="otros mt2"><span>markmy.art</span><span>Verisart</span><span>Tagsmart</span></div>
+      </div>
+      <div data-paso="1" style="display:flex;align-items:center;gap:90px">
+        <div class="sello" style="flex:none;width:320px;height:320px"><span class="onda"></span><span class="onda"></span><img src="../../brand/isotipo.svg" alt=""></div>
+        <h2 class="t2" style="font-size:132px">En persona.<br><span class="tc">En español.</span></h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Lo que ya existe -->
+  <section class="lam oscura medio">
+    <div class="luz"><i class="l1"></i><i class="l2"></i></div>
+    <div class="fila" style="align-items:center;gap:44px">
+      <h2 class="t2 a" style="font-size:136px">Ya <span class="tc">existe.</span></h2>
+      <span class="pil" data-paso="2" style="font-size:26px;padding:10px 26px">Obras de ejemplo</span>
+      <a class="enlace a" style="--i:2;margin-left:auto" href="https://braiart.vercel.app/" target="_blank" rel="noopener">braiart.vercel.app</a>
+    </div>
+    <div class="fila mt2" style="align-items:flex-end;gap:46px">
+      <div class="navegador a izq" style="--i:3;width:770px"><img src="../jurado-26nov/img/web-inicio.jpg" alt=""></div>
+      <div class="tel zm" data-paso="1" style="width:266px;border-radius:40px;padding:8px"><img src="../jurado-26nov/img/cel-ficha.jpg" alt="" style="border-radius:33px"></div>
+      <div class="navegador zm" data-paso="1" style="width:530px"><img src="../jurado-26nov/img/web-panel.jpg" alt=""></div>
+    </div>
+  </section>
+
+  <!-- 13. La petición -->
+  <section class="lam barro centro">
+    <div class="luz"><i class="l1"></i><i class="l2"></i></div>
+    <h2 class="t0" style="font-size:200px"><span class="pal" style="--i:1"><b>Queremos</b></span><br><span class="pal" style="--i:3"><b>la</b></span> <span class="pal" style="--i:4"><b>Expo.</b></span></h2>
+    <div class="mt2" data-paso="1" style="display:flex;align-items:center;gap:70px">
+      <div class="tres">
+        <div class="marco" style="width:180px;padding:10px;transform:rotate(-4deg)"><div class="hueco"><img src="../../brand/isotipo.svg" alt=""></div></div>
+        <div class="marco" style="width:180px;padding:10px"><div class="hueco"><img src="../../brand/isotipo.svg" alt=""></div></div>
+        <div class="marco" style="width:180px;padding:10px;transform:rotate(4deg)"><div class="hueco"><img src="../../brand/isotipo.svg" alt=""></div></div>
+      </div>
+      <p class="t3" style="text-align:left;font-size:96px">3 artistas<br>reales.</p>
+    </div>
+  </section>
+
+  <!-- 14. Cierre -->
+  <section class="lam oscura centro">
+    <div class="luz"><i class="l1"></i><i class="l2"></i></div>
+    <div class="lado izq"><div class="carril"><div class="pieza"><img src="../../app/public/obras/sin-titulo-1.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-2.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-3.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/los-olvidados.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-1.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-2.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-3.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/los-olvidados.svg" alt=""></div></div></div>
+    <div class="lado der baja"><div class="carril"><div class="pieza"><img src="../../app/public/obras/sin-titulo-3.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/los-olvidados.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-2.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-1.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-3.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/los-olvidados.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-2.svg" alt=""></div><div class="pieza"><img src="../../app/public/obras/sin-titulo-1.svg" alt=""></div></div></div>
+    <div style="position:relative;width:240px;height:240px" class="a z">
+      <span class="orbita"></span>
+      <img class="enso" src="../../brand/isotipo.svg" alt="" width="240" height="240">
+    </div>
+    <h2 class="t1 mt3">
+      <span class="pal" style="--i:2"><b>Cada</b></span> <span class="pal" style="--i:3"><b>obra</b></span> <span class="pal" style="--i:4"><b>sabe</b></span><br>
+      <span class="tc"><span class="pal" style="--i:5"><b>de</b></span> <span class="pal" style="--i:6"><b>dónde</b></span> <span class="pal" style="--i:7"><b>viene.</b></span></span>
+    </h2>
+    <a class="enlace mt3 a" style="--i:12" href="https://braiart.vercel.app/" target="_blank" rel="noopener">braiart.vercel.app</a>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  var lams = Array.prototype.slice.call(document.querySelectorAll('.lam'))
+  var escenario = document.getElementById('escenario')
+  var avance = document.getElementById('avance')
+  var marcas = document.getElementById('marcas')
+  var n = 0, paso = 0
+  var quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  function escala() { escenario.style.setProperty('--k', Math.min(innerWidth / 1920, innerHeight / 1080)) }
+  function formato(v, d) { return v.toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d }) }
+  function contar(els) {
+    if (quieto) return
+    els.forEach(function (el) {
+      var fin = parseFloat(el.dataset.n), d = parseInt(el.dataset.d || '0', 10)
+      var p = el.dataset.p || '', s = el.dataset.s || ''
+      var t0 = performance.now() + 350, dura = 1500
+      el.textContent = p + formato(0, d) + s
+      cancelAnimationFrame(el._c)
+      ;(function cuadro(t) {
+        var k = Math.min(1, Math.max(0, (t - t0) / dura))
+        el.textContent = p + formato(fin * (1 - Math.pow(1 - k, 4)), d) + s
+        if (k < 1) el._c = requestAnimationFrame(cuadro)
+        else el.textContent = p + formato(fin, d) + s
+      })(performance.now())
+    })
+  }
+  function pasosDe(k) {
+    var m = 0
+    lams[k].querySelectorAll('[data-paso]').forEach(function (el) { m = Math.max(m, +el.dataset.paso) })
+    return m
+  }
+  function aplicar(nuevos) {
+    var lam = lams[n]
+    lam.dataset.en = paso
+    lam.querySelectorAll('[data-paso]').forEach(function (el) {
+      var ver = +el.dataset.paso <= paso
+      if (ver && !el.classList.contains('visto') && nuevos) contar(Array.prototype.slice.call(el.querySelectorAll('[data-n]')))
+      el.classList.toggle('visto', ver)
+      var duda = el.closest('.duda')
+      if (duda && el.classList.contains('sello-duda')) duda.classList.toggle('tocada', ver)
+    })
+    var total = pasosDe(n), h = ''
+    for (var j = 1; j <= total; j++) h += '<i' + (j <= paso ? ' class="ya"' : '') + '></i>'
+    marcas.innerHTML = h
+  }
+  function ir(k, alFinal) {
+    k = Math.max(0, Math.min(lams.length - 1, k))
+    if (k !== n) document.querySelector('.ayuda').style.opacity = 0
+    lams[n].classList.remove('activa')
+    n = k
+    paso = alFinal ? pasosDe(n) : 0
+    lams[n].classList.add('activa')
+    aplicar(false)
+    contar(Array.prototype.slice.call(lams[n].querySelectorAll('[data-n]')).filter(function (el) {
+      var p = el.closest('[data-paso]')
+      return !p || p.classList.contains('visto')
+    }))
+    avance.style.transform = 'scaleX(' + (n + 1) / lams.length + ')'
+    try { history.replaceState(null, '', '#' + (n + 1)) } catch (e) {}
+  }
+  function sigue() {
+    if (paso < pasosDe(n)) { paso++; aplicar(true) }
+    else if (n < lams.length - 1) ir(n + 1)
+  }
+  function atras() {
+    if (paso > 0) { paso--; aplicar(false) }
+    else if (n > 0) ir(n - 1, true)
+  }
+  window.brai = { total: lams.length, pasosDe: pasosDe, ir: ir, sigue: sigue }
+
+  addEventListener('resize', escala)
+  addEventListener('keydown', function (e) {
+    if (e.target.closest && e.target.closest('a') && (e.key === 'Enter' || e.key === ' ')) return
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); sigue() }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); atras() }
+    else if (e.key === 'Home') ir(0)
+    else if (e.key === 'End') ir(lams.length - 1, true)
+    else if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen() }
+  })
+  addEventListener('click', function (e) {
+    if (e.target.closest('a')) return
+    if (e.clientX < innerWidth * 0.25) atras(); else sigue()
+  })
+  var x0 = null
+  addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX }, { passive: true })
+  addEventListener('touchend', function (e) {
+    if (x0 === null) return
+    var dx = e.changedTouches[0].clientX - x0
+    x0 = null
+    if (Math.abs(dx) > 50) { e.preventDefault(); if (dx < 0) sigue(); else atras() }
+  })
+
+  escala()
+  var inicio = parseInt(location.hash.slice(1), 10)
+  lams[0].classList.add('activa')
+  ir(isNaN(inicio) ? 0 : inicio - 1, /todo/.test(location.search))
+})()
+</script>
+</body>
+</html>
