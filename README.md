@@ -8,6 +8,13 @@ Proyecto para **Business Shark 8°**. Primera entrega: **26 de noviembre de 2026
 ---
 ## LINK PARA LA DEMO: 
 https://braiart.vercel.app/
+
+## PITCH EN VIVO (5 minutos):
+Presentación animada: https://tuagentedeia.com/brai/pitch/
+
+Guion para estudiar (para 4 y para 3 personas): https://tuagentedeia.com/brai/guion/
+
+Se avanza con la flecha o con clic, y con la tecla F se pone en pantalla completa. Todo está en **`pitch/pitch-en-vivo/`**: el guion escrito (`GUION.md`), la presentación en PDF (`presentacion.pdf`) y cómo cambiarlos (`README.md`). Para abrirla sin internet: `listo-para-abrir/Brai-pitch.html`.
 ---
 
 ## En 30 segundos
