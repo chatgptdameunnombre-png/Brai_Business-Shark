@@ -5,7 +5,7 @@ La de `pitch/jurado-26nov/` se queda como estaba: de ella salen los videos.
 
 | Archivo | Qué es |
 |---|---|
-| `presentacion.html` | Las 14 láminas. Se abre en el navegador |
+| `presentacion.html` | Las 13 láminas. Se abre en el navegador |
 | `presentacion.pdf` | Lo mismo en PDF, una lámina por página, por si no hay navegador |
 | `GUION.md` | El guion completo: versión para 4, versión para 3, preguntas del jurado y lista de antes de entrar |
 | `guion/index.html` | El guion para estudiar: eliges si son 4 o 3, ves solo tus líneas, modo ensayo, cronómetro y los enlaces a la web |
@@ -21,7 +21,7 @@ En línea, animada: `tuagentedeia.com/brai/pitch/`. El guion: `tuagentedeia.com/
 - Varias láminas se arman por partes. Los puntos de abajo dicen cuántos clics le faltan a la lámina.
 - `F` pone pantalla completa.
 - Para saltar a una lámina: `presentacion.html#9`.
-- Los enlaces de las láminas 5, 12 y 14 abren la web de Brai en otra pestaña. No se lleva obra ni sello: se presenta la idea y se enseña la web.
+- Los enlaces de las láminas 5, 12 y 13 abren la web de Brai en otra pestaña. No se lleva obra ni sello: se presenta la idea y se enseña la web.
 
 ## Cómo se cambia
 

@@ -6,7 +6,7 @@ Tres archivos que se abren con doble clic, sin instalar nada y sin internet. Sir
 |---|---|---|
 | `Brai-web.html` | La web completa del rediseño: portada, verificar una obra, página de la obra, reclamar, artista y panel | Ábrelo en Chrome. Para probar, escribe el código `7KQ2X`. El código de dueño de la demo es `4K7P-9QX2` |
 | `Brai-presentacion.html` | La presentación animada de 15 láminas | Ábrelo en Chrome. Flechas o clic para avanzar, `F` para pantalla completa |
-| `Brai-pitch.html` | El pitch en vivo de 5 minutos: 14 láminas casi sin texto que se arman con cada clic | Ábrelo en Chrome. Flecha o clic para avanzar, `F` para pantalla completa. El guion está en `pitch/pitch-en-vivo/GUION.md` |
+| `Brai-pitch.html` | El pitch en vivo de 5 minutos: 13 láminas casi sin texto que se arman con cada clic | Ábrelo en Chrome. Flecha o clic para avanzar, `F` para pantalla completa. El guion está en `pitch/pitch-en-vivo/GUION.md` |
 
 Cómo bajarlos desde GitHub: entra al archivo, toca el botón de descarga (flecha hacia abajo, "Download raw file") y abre lo que se descargó.
 

@@ -64,11 +64,9 @@ Es el texto literal de lo que dice cada quien. Si en vivo sale con otras palabra
 
 **Axel:** Esto es lo que ya existe hoy. La página, `clic` la ficha de cada obra, y el panel donde el artista ve quién la reclamó. `clic` Hoy todo es con obras de ejemplo, porque todavía no tenemos artistas reales.
 
-### 13. La petición
+### 13. Cierre
 
-**Gael:** Tiburones, hoy Brai es un prototipo que ya funciona. `clic` Lo que pedimos es su pase a la Expo, para probarlo con 3 artistas reales.
-
-### 14. Cierre
+**Gael:** Tiburones, hoy Brai es un prototipo que ya funciona. El siguiente paso es probarlo con artistas reales.
 
 **Gael:** Somos Brai.
 
@@ -132,11 +130,9 @@ Es el texto literal de lo que dice cada quien. Si en vivo sale con otras palabra
 
 **Gael:** Esto es lo que ya existe hoy. La página, `clic` la ficha de cada obra, y el panel donde el artista ve quién la reclamó. `clic` Hoy todo es con obras de ejemplo, porque todavía no tenemos artistas reales.
 
-### 13. La petición
+### 13. Cierre
 
-**Gael:** Tiburones, hoy Brai es un prototipo que ya funciona. `clic` Lo que pedimos es su pase a la Expo, para probarlo con 3 artistas reales.
-
-### 14. Cierre
+**Gael:** Tiburones, hoy Brai es un prototipo que ya funciona. El siguiente paso es probarlo con artistas reales.
 
 **Gael:** Somos Brai.
 
@@ -151,10 +147,10 @@ Hoy solo damos un número, porque es el único real: 100 sellos por 252.97 pesos
 Paga el artista por tener sus obras registradas. Estamos probando dos formas: una mensualidad o un pago por obra. Las entrevistas con artistas deciden cuál se queda.
 
 **¿Ya tienen clientes?**
-Todavía no. Ningún artista nos ha pagado. Hoy es un prototipo con obras de ejemplo. Por eso pedimos la Expo: para probarlo con 3 artistas reales.
+Todavía no. Ningún artista nos ha pagado. Hoy es un prototipo con obras de ejemplo. El siguiente paso es probarlo con artistas reales.
 
 **¿Por qué no trajeron una obra con su sello?**
-Hoy presentamos la idea y la página funcionando. Poner el sello en obras reales es justo lo que queremos probar en la Expo, con 3 artistas.
+Hoy presentamos la idea y la página funcionando. Poner el sello en obras reales es el siguiente paso.
 
 **¿Y si alguien copia el sello?**
 El sello de hoy es básico y se puede copiar. Por eso no decimos que es imposible de falsificar: decimos «registrada por el artista». Para engañar a alguien tendrían que copiar el sello y además lograr que el cuadro coincida con las fotos del registro. El siguiente paso es un sello más seguro, el NTAG 424 DNA, que cambia su firma en cada toque.
